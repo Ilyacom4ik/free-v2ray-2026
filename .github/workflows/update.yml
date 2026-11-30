@@ -1,8 +1,14 @@
 name: Update VPN Configs
+
 on:
   schedule:
     - cron: '0 */1 * * *'
   workflow_dispatch:
+
+# Защита от одновременных запусков
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   update:
@@ -34,5 +40,7 @@ jobs:
             echo "No changes to commit"
           else
             git commit -m "Auto update configs ${{ github.run_number }}"
+            # Подтягиваем свежие изменения с сервера перед пушем
+            git pull --rebase origin main
             git push origin main
           fi
